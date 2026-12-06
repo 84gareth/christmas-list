@@ -267,6 +267,19 @@ body.bday .balloons{display:block}
 /* alarm */
 #alarm{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;gap:3vw;padding:16px;cursor:pointer;animation:flash .5s steps(1) infinite}
 #alarm.on{display:flex}
+#lockout{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,5,30,.78)}
+#lockout.on{display:flex;animation:fade .2s}
+.lockcard{position:relative;width:100%;max-width:420px;text-align:center;background:var(--paper);color:var(--ink);border-radius:28px;padding:22px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);border:6px solid var(--red);animation:pop .35s cubic-bezier(.2,1.6,.5,1)}
+.lockcard .tape{position:absolute;left:-14px;right:-14px;top:18px;height:30px;background:repeating-linear-gradient(-45deg,#ffd34d 0 18px,#1a1a1a 18px 36px);transform:rotate(-4deg);box-shadow:0 3px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.lockcard .tape b{background:#ffd34d;padding:0 8px;font-weight:900;font-size:13px;letter-spacing:1px;color:#1a1a1a}
+.lockcard h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(38px,11vw,52px);line-height:1;margin:46px 0 4px;color:var(--red);animation:shake .5s 3}
+.lockcard p{margin:8px 0;font-weight:700}
+.lockcard .small{font-size:13px;color:var(--muted)}
+.lockcard svg.naughty{width:190px;height:150px;display:block;margin:6px auto 0}
+.lockcard .wobble{transform-origin:50% 90%;animation:wob 1.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.lockcard .scribble{stroke-dasharray:160;stroke-dashoffset:160;animation:draw .8s .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
 @keyframes flash{0%{background:rgba(214,30,45,.94)}50%{background:rgba(25,70,215,.94)}}
 .alarm-text{font-weight:900;font-size:clamp(34px,11vw,96px);line-height:.95;text-align:center;color:#fff;letter-spacing:2px;text-shadow:0 5px 0 #000,0 0 30px rgba(255,255,255,.6);animation:shake .3s infinite}
 .siren{width:clamp(54px,15vw,130px);flex:none;overflow:visible}
@@ -330,12 +343,13 @@ body.bday .balloons{display:block}
 <div id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx"></canvas>
 <div id="alarm" role="alert"></div>
+<div id="lockout" role="alertdialog" aria-modal="true"></div>
 
 <script type="module">
 /* ============================================================
    The Family Christmas List
    ============================================================ */
-const VERSION = '1.5.1';
+const VERSION = '1.6.0';
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBRPZgESoFpIrDzE50Jiav6hdtLWFOoWWM",
@@ -366,6 +380,14 @@ const PEOPLE = [
 ];
 const BIRTHDAYS = { Gareth: '06-13', Amy: '02-22', Charlie: '04-11', Sam: '06-08', Christine: '05-12', Claire: '10-31', Lily: '06-24', Freddy: '07-16', Trevor: '03-26', Joe: '10-08', Katie: '03-21', Robert: '08-24' };
 const BDAY_OPEN_MONTHS = 2;
+/* kids who must never get into a grown-up's account */
+const KID_LOCKS = { Lily: ['Katie', 'Robert'] };
+const DEVICE_KEY = 'xmasListDeviceKids';
+function deviceKids() { try { return JSON.parse(localStorage.getItem(DEVICE_KEY)) || []; } catch { return []; } }
+function markDevice(kid) { try { const l = deviceKids(); if (!l.includes(kid)) { l.push(kid); localStorage.setItem(DEVICE_KEY, JSON.stringify(l)); } } catch {} }
+const kidLockedOutOf = (who) => Object.keys(KID_LOCKS).find((k) => KID_LOCKS[k].includes(who)) || null;
+const blockedHere = (who) => deviceKids().find((k) => KID_LOCKS[k]?.includes(who)) || null;
+const isBurned = (who, h) => !!S.people[who]?.burned?.includes(h);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TAGS = { must: 'Must have', like: 'Would like', surprise: 'Nice to have' };
 
@@ -784,6 +806,33 @@ function showAlarm(withSound = true) {
   if (withSound) { sirenSound(4); duckMusic(4.2); }
   const hide = () => { el.classList.remove('on'); el.innerHTML = ''; };
   el.onclick = hide; clearTimeout(showAlarm.t); showAlarm.t = setTimeout(hide, 4500);
+}
+
+/* the "nice try" screen */
+function showLockout(kid, target) {
+  const el = $('#lockout'); if (!el) return;
+  const k = esc(kid || 'Sneaky elf'), t = esc(target);
+  el.innerHTML = `<div class="lockcard">
+    <div class="tape"><b>ELF SECURITY · DO NOT CROSS</b></div>
+    <h2>Nice try, ${k}!</h2>
+    <svg class="naughty" viewBox="0 0 190 150" aria-hidden="true">
+      <g class="wobble">
+        <path d="M30 18h120a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H30z" fill="#fff6e0" stroke="#c99a2e" stroke-width="3"/>
+        <rect x="18" y="10" width="22" height="134" rx="11" fill="#f2c14e" stroke="#c99a2e" stroke-width="3"/>
+        <text x="96" y="44" text-anchor="middle" font-family="Mountains of Christmas,Georgia,serif" font-weight="700" font-size="16" fill="#d62839">NAUGHTY LIST</text>
+        <path d="M56 54h80" stroke="#d62839" stroke-width="2"/>
+        <g font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#7a6a5a"><text x="58" y="76">The Grinch</text><text x="58" y="96">Robert (again)</text><text x="58" y="124" fill="#3a2a1a" font-size="17" font-weight="900">${k}</text></g>
+        <path class="scribble" d="M50 114 C70 104 120 104 142 112 C150 122 128 136 92 134 C60 134 44 126 52 116" fill="none" stroke="#d62839" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(160 2) scale(.8)"><rect x="4" y="22" width="30" height="24" rx="4" fill="#d62839"/><path d="M10 22v-7a9 9 0 0 1 18 0v7" stroke="#d62839" stroke-width="5" fill="none"/><circle cx="19" cy="33" r="3.5" fill="#fff"/><path d="M0 14 Q19 -8 38 14z" fill="#d62839"/><rect x="-1" y="12" width="40" height="6" rx="3" fill="#fff"/><circle cx="34" cy="0" r="5" fill="#fff"/></g>
+    </svg>
+    <p><b>${t}'s</b> list is top secret, and the elves spotted you trying to sneak in.</p>
+    <p>You have been locked out and added to the Naughty List (just until you stop peeking).</p>
+    <p class="small">Really ${t}? Pick a brand new PIN that ${k} doesn't know.</p>
+    <div class="row"><button class="btn green" data-act="unlockout">OK, OK, I'll stop</button></div>
+  </div>`;
+  el.classList.add('on');
+  sirenSound(1.6); setTimeout(sadTrombone, 1700); duckMusic(3.5);
 }
 
 /* ---------- state ---------- */
@@ -1582,17 +1631,23 @@ async function pinKey(k) {
   if (P.stage === 'enter') {
     const h = pinHash(who, P.entry);
     if (S.people[who]?.pinHash === h) return finishLogin(who, h);
+    if (isBurned(who, h)) { const kid = kidLockedOutOf(who); if (kid) markDevice(kid); Object.assign(P, { entry: '', busy: false }); render(); return showLockout(kid, who); }
     Object.assign(P, { entry: '', err: "That's not it. Try again.", shake: true, busy: false }); sadTrombone(); render(); return;
   }
-  if (P.stage === 'set') { Object.assign(P, { first: P.entry, entry: '', stage: 'confirm', busy: false }); render(); return; }
+  if (P.stage === 'set') {
+    if (isBurned(who, pinHash(who, P.entry))) { const kid = kidLockedOutOf(who); if (kid) markDevice(kid); Object.assign(P, { entry: '', busy: false }); render(); return showLockout(kid, who); }
+    Object.assign(P, { first: P.entry, entry: '', stage: 'confirm', busy: false }); render(); return;
+  }
   if (P.stage === 'confirm') {
     if (P.entry !== P.first) { Object.assign(P, { entry: '', first: '', stage: 'set', err: "Those didn't match. Choose again.", shake: true, busy: false }); sadTrombone(); render(); return; }
     const h = pinHash(who, P.entry);
-    try { await store.setPerson(who, { pinHash: h, setAt: Date.now() }); S.people[who] = { pinHash: h }; finishLogin(who, h); }
+    const burned = S.people[who]?.burned || [];
+    try { await store.setPerson(who, { pinHash: h, setAt: Date.now(), burned }); S.people[who] = { pinHash: h, burned }; finishLogin(who, h); }
     catch (e) { Object.assign(P, { entry: '', busy: false, err: friendlyError(e) }); render(); }
   }
 }
 function finishLogin(who, h) {
+  if (KID_LOCKS[who]) markDevice(who);
   setSession({ name: who, hash: h });
   S.pin = null; S.me = who; S.bTab = 'people';
   chime(); go('home');
@@ -1612,6 +1667,8 @@ document.addEventListener('click', async (e) => {
     case 'pick': {
       const who = el.dataset.name; pop();
       if (isManaged(who)) { finishLogin(who, NO_PIN); break; }
+      const caught = blockedHere(who);
+      if (caught) { showLockout(caught, who); break; }
       S.pin = { who, stage: S.people[who]?.pinHash ? 'enter' : 'set', entry: '', first: '', err: '' };
       go('pin'); break;
     }
@@ -1692,8 +1749,10 @@ document.addEventListener('click', async (e) => {
       break;
     case 'dismiss': if (item && item.removed && isMyPurchase(item, S.me)) { try { await store.updateItem(item.id, { ['ack_' + S.me]: true }); } catch (err) { toast(friendlyError(err), true); } } break;
     case 'resetpin':
-      if (S.me === ADMIN) confirmBox('Reset PIN?', `${esc(el.dataset.name)} will choose a new PIN next time. Their list stays as it is.`, 'Reset', async () => {
-        await store.deletePerson(el.dataset.name); toast(`${el.dataset.name}'s PIN has been reset`);
+      if (S.me === ADMIN) confirmBox('Reset PIN?', `${esc(el.dataset.name)} will choose a new PIN next time. Their list stays as it is, and the old PIN can never be used again.`, 'Reset', async () => {
+        const old = S.people[el.dataset.name] || {};
+        const burned = [...(old.burned || []), old.pinHash].filter(Boolean).slice(-10);
+        await store.setPerson(el.dataset.name, { burned, resetAt: Date.now() }); toast(`${el.dataset.name}'s PIN has been reset`);
       });
       break;
     case 'newyear':
@@ -1701,6 +1760,7 @@ document.addEventListener('click', async (e) => {
         await store.setMeta({ year: S.year + 1 }); toast(`Welcome to Christmas ${S.year + 1}!`);
       });
       break;
+    case 'unlockout': $('#lockout').classList.remove('on'); $('#lockout').innerHTML = ''; S.pin = null; go('login'); break;
     case 'close': closeModal(); break;
   }
 });
