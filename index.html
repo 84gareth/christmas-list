@@ -358,7 +358,7 @@ body.bday .balloons{display:block}
 /* ============================================================
    The Family Christmas List
    ============================================================ */
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBRPZgESoFpIrDzE50Jiav6hdtLWFOoWWM",
@@ -855,8 +855,11 @@ function bItemsFor(owner) {
 }
 const canViewBList = (viewer, owner) => !isPet(owner) && (viewer === owner || canEdit(viewer, owner) || !!bdayInfo(owner)?.open);
 
+/* after Christmas Day the lists reset: bought presents live in History, only unbought leftovers and new 2027 wishes show */
+const xmasYearForNew = () => (christmasOver(S.year) ? S.year + 1 : S.year);
 function itemsFor(owner) {
-  return S.items.filter((i) => i.owner === owner && i.year === S.year && !i.extra && !i.removed)
+  const over = christmasOver(S.year);
+  return S.items.filter((i) => i.owner === owner && !i.extra && !i.removed && ((i.year === S.year && !(over && i.boughtBy)) || (over && i.year === S.year + 1)))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt ?? 0) - (b.createdAt ?? 0));
 }
 function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } }
@@ -1114,7 +1117,7 @@ function listCard(p) {
 }
 
 function noticesFor(me) {
-  const removed = S.items.filter((i) => i.removed && (i.year === S.year || (i.list === 'birthday' && !isArchived(i))) && isMyPurchase(i, me) && !i['ack_' + me])
+  const removed = S.items.filter((i) => i.removed && ((i.year === S.year && !christmasOver(S.year)) || (i.list === 'birthday' && !isArchived(i))) && isMyPurchase(i, me) && !i['ack_' + me])
     .map((i) => `<div class="notice">${I.bell}
         <div><b>${esc(i.owner)}</b> took <b>"${esc(i.title)}"</b> off their ${i.list === 'birthday' ? 'birthday ' : ''}list, after ${esc(buyerLabel(i))} had bought it. It's staying on your shopping as bought.</div>
         <button class="btn small gold" data-act="dismiss" data-id="${esc(i.id)}">Got it</button></div>`);
@@ -1218,7 +1221,8 @@ function viewList() {
   const owner = S.listOwner, p = byName(owner), me = S.me;
   if (!p) return viewHome();
   if (S.listMode === 'birthday') return viewBList();
-  const ctx = { edit: canEdit(me, owner), see: canSeeBought(me, owner), buy: canBuy(me, owner) };
+  const over = christmasOver(S.year);
+  const ctx = { edit: canEdit(me, owner), see: canSeeBought(me, owner), buy: canBuy(me, owner) && !over };
   const items = itemsFor(owner);
   ctx.drag = ctx.edit && items.length > 1;
   const title = owner === me ? 'My wishlist' : `${owner}'s wishlist`;
@@ -1227,6 +1231,7 @@ function viewList() {
   else if (owner === me && isManaged(me)) help = `<div class="shh">${I.star}<span>${esc(byName(me).managedBy.join(' and '))} look after your list. Tell them if you think of something new!</span></div>`;
   else if (owner === me) help = `<div class="shh">${I.shh}<span>No peeking! You'll never see what's been bought from your own list. ${items.length > 1 ? 'Drag the handles to put your favourites at the top.' : ''}</span></div>`;
   else if (ctx.edit) help = `<div class="shh">${I.star}<span>You look after ${esc(owner)}'s list. Add wishes and drag them into order${ctx.see ? ', and you can still see what has been bought' : ''}.</span></div>`;
+  if (over && !isPet(owner)) help = `<div class="shh">${I.gift}<span>Christmas ${S.year} is done, so this list has been reset. Anything left from ${S.year} moves to ${owner === me ? 'your' : `${esc(owner)}'s`} birthday list on ${fmtDay(rolloverDate())}. New wishes count for Christmas ${S.year + 1}. See who got what in History.</span></div>`;
   else if (ctx.see) help = `<div class="shh">${I.gift}<span>Tap "I'll get this" to claim a present. Everyone else will see it's sorted, but ${esc(owner)} won't.</span></div>`;
   const list = items.length
     ? `<ul class="items" id="items">${items.map((i, k) => itemCard(i, k, ctx)).join('')}</ul>`
@@ -1398,6 +1403,9 @@ function shopRow(i, me, partner) {
 
 function viewShopping() {
   const me = S.me, partner = partnerOf(me);
+  if (christmasOver(S.year)) return `${topbar('shopping')}${xSubtabs('shop')}<h2 class="sub">Christmas shopping</h2>
+    <div class="empty">${snowmanSVG}<p class="festive" style="font-size:26px;margin:6px 0">All wrapped up</p><p>Christmas ${S.year} is done. See who got what in History. Shopping for Christmas ${S.year + 1} opens on ${fmtDay(rolloverDate())}.</p>
+    <button class="btn gold" data-act="nav" data-v="history" style="margin-top:12px">${I.gift} Open History</button></div>${footer()}`;
   const mine = S.items.filter((i) => i.year === S.year && isMyPurchase(i, me))
     .sort((a, b) => (a.purchased ? 1 : 0) - (b.purchased ? 1 : 0) || (a.boughtAt || a.createdAt || 0) - (b.boughtAt || b.createdAt || 0));
   const sum = (l) => l.reduce((t, i) => t + (costOf(i) || 0), 0);
@@ -1559,7 +1567,7 @@ function itemForm(owner, item) {
         else {
           const list = bday ? bItemsFor(owner) : itemsFor(owner);
           const order = list.length ? Math.max(...list.map((i) => i.order ?? 0)) + 1000 : 1000;
-          await store.addItem({ ...data, owner, year: bday ? 'birthday' : S.year, list: bday ? 'birthday' : null, order, createdAt: Date.now(), createdBy: S.me, boughtBy: null, joint: false, removed: false });
+          await store.addItem({ ...data, owner, year: bday ? 'birthday' : xmasYearForNew(), list: bday ? 'birthday' : null, order, createdAt: Date.now(), createdBy: S.me, boughtBy: null, joint: false, removed: false });
           if (bday) { partyHorn(); sparkle(); } else sparkle();
           toast(bday ? 'Added to the birthday list!' : 'Added to the list!');
         }
@@ -1599,7 +1607,7 @@ async function moveItem(item) {
   const target = toB ? bItemsFor(owner) : itemsFor(owner);
   const order = target.length ? Math.max(...target.map((i) => i.order ?? 0)) + 1000 : 1000;
   const patch = toB ? { list: 'birthday', year: 'birthday', order, cycle: item.boughtBy ? (bdayInfo(owner)?.iso || null) : null }
-    : { list: null, year: S.year, order, cycle: null };
+    : { list: null, year: xmasYearForNew(), order, cycle: null };
   if (item.boughtBy) patch.moveId = Date.now();
   try {
     await store.updateItem(item.id, patch);
@@ -1775,7 +1783,7 @@ document.addEventListener('click', async (e) => {
       confirmBox('Remove this wish?', `<b>${esc(item.title)}</b> will come off the list.${warn}`, 'Remove', doRemove);
       break;
     }
-    case 'buy': if (item && canBuy(S.me, item.owner)) buyBox(item); break;
+    case 'buy': if (item && canBuy(S.me, item.owner) && !(item.list !== 'birthday' && christmasOver(S.year))) buyBox(item); break;
     case 'undo':
       if (item && isMyPurchase(item, S.me)) {
         if (item.removed) {
