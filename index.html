@@ -136,6 +136,29 @@ body.bday .balloons{display:block}
 .nextb svg{width:26px;height:26px;flex:none}
 .nextb span{flex:1}
 .notice.move{border-left-color:#ff4fa3}
+.notice.roll{border-left-color:var(--green)}
+.rollrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #e2d3b6}
+.rollrow:first-of-type{border-top:0}
+.rollrow b{flex:1;min-width:0;word-wrap:break-word}
+.rollhead{margin:14px 0 2px;font-weight:900;color:var(--green-d)}
+.hyear{margin-top:16px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:var(--paper);color:var(--ink)}
+.hyear .hhead{display:flex;align-items:center;gap:12px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,var(--red) 0%,#9b1c2a 100%);position:relative}
+.hyear .hhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,#fff 14px 28px);opacity:.9}
+.hyear .hhead svg{width:40px;height:40px;flex:none}
+.hyear .hhead h2{margin:0;font-family:"Mountains of Christmas",Georgia,serif;font-size:32px;line-height:1}
+.hyear .hhead small{display:block;font-weight:800;opacity:.9}
+.hbody{padding:6px 14px 14px}
+.hwho{font-weight:900;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 4px}
+.hfrom{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dashed #e2d3b6}
+.hfrom:first-of-type{border-top:0}
+.hfrom .bauble{flex:none}
+.hfrom .ib{flex:1;min-width:0}
+.hfrom .ib b{display:block;font-size:16px}
+.hfrom ul{margin:4px 0 0;padding:0;list-style:none}
+.hfrom li{display:flex;gap:6px;align-items:flex-start;font-weight:700;font-size:15px;padding:2px 0}
+.hfrom li svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--red)}
+.hfrom li em{font-style:normal;font-size:11px;font-weight:900;background:#fff3d6;color:#8a6516;border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.hcount{display:inline-block;margin-top:6px;font-weight:900;font-size:13px;background:#fff3d6;color:#8a6516;border-radius:999px;padding:3px 10px}
 .subtabs{display:flex;gap:6px;margin:12px 0 0}
 .subtabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:14px;font-weight:900;font-size:14px;color:#f3dcff;background:rgba(40,0,80,.35);border:2px solid transparent}
 .subtabs button svg{width:17px;height:17px}
@@ -267,19 +290,6 @@ body.bday .balloons{display:block}
 /* alarm */
 #alarm{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;gap:3vw;padding:16px;cursor:pointer;animation:flash .5s steps(1) infinite}
 #alarm.on{display:flex}
-#lockout{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,5,30,.78)}
-#lockout.on{display:flex;animation:fade .2s}
-.lockcard{position:relative;width:100%;max-width:420px;text-align:center;background:var(--paper);color:var(--ink);border-radius:28px;padding:22px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);border:6px solid var(--red);animation:pop .35s cubic-bezier(.2,1.6,.5,1)}
-.lockcard .tape{position:absolute;left:-14px;right:-14px;top:18px;height:30px;background:repeating-linear-gradient(-45deg,#ffd34d 0 18px,#1a1a1a 18px 36px);transform:rotate(-4deg);box-shadow:0 3px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
-.lockcard .tape b{background:#ffd34d;padding:0 8px;font-weight:900;font-size:13px;letter-spacing:1px;color:#1a1a1a}
-.lockcard h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(38px,11vw,52px);line-height:1;margin:46px 0 4px;color:var(--red);animation:shake .5s 3}
-.lockcard p{margin:8px 0;font-weight:700}
-.lockcard .small{font-size:13px;color:var(--muted)}
-.lockcard svg.naughty{width:190px;height:150px;display:block;margin:6px auto 0}
-.lockcard .wobble{transform-origin:50% 90%;animation:wob 1.4s ease-in-out infinite}
-@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-.lockcard .scribble{stroke-dasharray:160;stroke-dashoffset:160;animation:draw .8s .5s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
 @keyframes flash{0%{background:rgba(214,30,45,.94)}50%{background:rgba(25,70,215,.94)}}
 .alarm-text{font-weight:900;font-size:clamp(34px,11vw,96px);line-height:.95;text-align:center;color:#fff;letter-spacing:2px;text-shadow:0 5px 0 #000,0 0 30px rgba(255,255,255,.6);animation:shake .3s infinite}
 .siren{width:clamp(54px,15vw,130px);flex:none;overflow:visible}
@@ -343,13 +353,12 @@ body.bday .balloons{display:block}
 <div id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx"></canvas>
 <div id="alarm" role="alert"></div>
-<div id="lockout" role="alertdialog" aria-modal="true"></div>
 
 <script type="module">
 /* ============================================================
    The Family Christmas List
    ============================================================ */
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBRPZgESoFpIrDzE50Jiav6hdtLWFOoWWM",
@@ -380,13 +389,6 @@ const PEOPLE = [
 ];
 const BIRTHDAYS = { Gareth: '06-13', Amy: '02-22', Charlie: '04-11', Sam: '06-08', Christine: '05-12', Claire: '10-31', Lily: '06-24', Freddy: '07-16', Trevor: '03-26', Joe: '10-08', Katie: '03-21', Robert: '08-24' };
 const BDAY_OPEN_MONTHS = 2;
-/* kids who must never get into a grown-up's account */
-const KID_LOCKS = { Lily: ['Katie', 'Robert'] };
-const DEVICE_KEY = 'xmasListDeviceKids';
-function deviceKids() { try { return JSON.parse(localStorage.getItem(DEVICE_KEY)) || []; } catch { return []; } }
-function markDevice(kid) { try { const l = deviceKids(); if (!l.includes(kid)) { l.push(kid); localStorage.setItem(DEVICE_KEY, JSON.stringify(l)); } } catch {} }
-const kidLockedOutOf = (who) => Object.keys(KID_LOCKS).find((k) => KID_LOCKS[k].includes(who)) || null;
-const blockedHere = (who) => deviceKids().find((k) => KID_LOCKS[k]?.includes(who)) || null;
 const isBurned = (who, h) => !!S.people[who]?.burned?.includes(h);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TAGS = { must: 'Must have', like: 'Would like', surprise: 'Nice to have' };
@@ -808,33 +810,6 @@ function showAlarm(withSound = true) {
   el.onclick = hide; clearTimeout(showAlarm.t); showAlarm.t = setTimeout(hide, 4500);
 }
 
-/* the "nice try" screen */
-function showLockout(kid, target) {
-  const el = $('#lockout'); if (!el) return;
-  const k = esc(kid || 'Sneaky elf'), t = esc(target);
-  el.innerHTML = `<div class="lockcard">
-    <div class="tape"><b>ELF SECURITY · DO NOT CROSS</b></div>
-    <h2>Nice try, ${k}!</h2>
-    <svg class="naughty" viewBox="0 0 190 150" aria-hidden="true">
-      <g class="wobble">
-        <path d="M30 18h120a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H30z" fill="#fff6e0" stroke="#c99a2e" stroke-width="3"/>
-        <rect x="18" y="10" width="22" height="134" rx="11" fill="#f2c14e" stroke="#c99a2e" stroke-width="3"/>
-        <text x="96" y="44" text-anchor="middle" font-family="Mountains of Christmas,Georgia,serif" font-weight="700" font-size="16" fill="#d62839">NAUGHTY LIST</text>
-        <path d="M56 54h80" stroke="#d62839" stroke-width="2"/>
-        <g font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#7a6a5a"><text x="58" y="76">The Grinch</text><text x="58" y="96">Robert (again)</text><text x="58" y="124" fill="#3a2a1a" font-size="17" font-weight="900">${k}</text></g>
-        <path class="scribble" d="M50 114 C70 104 120 104 142 112 C150 122 128 136 92 134 C60 134 44 126 52 116" fill="none" stroke="#d62839" stroke-width="3" stroke-linecap="round"/>
-      </g>
-      <g transform="translate(160 2) scale(.8)"><rect x="4" y="22" width="30" height="24" rx="4" fill="#d62839"/><path d="M10 22v-7a9 9 0 0 1 18 0v7" stroke="#d62839" stroke-width="5" fill="none"/><circle cx="19" cy="33" r="3.5" fill="#fff"/><path d="M0 14 Q19 -8 38 14z" fill="#d62839"/><rect x="-1" y="12" width="40" height="6" rx="3" fill="#fff"/><circle cx="34" cy="0" r="5" fill="#fff"/></g>
-    </svg>
-    <p><b>${t}'s</b> list is top secret, and the elves spotted you trying to sneak in.</p>
-    <p>You have been locked out and added to the Naughty List (just until you stop peeking).</p>
-    <p class="small">Really ${t}? Pick a brand new PIN that ${k} doesn't know.</p>
-    <div class="row"><button class="btn green" data-act="unlockout">OK, OK, I'll stop</button></div>
-  </div>`;
-  el.classList.add('on');
-  sirenSound(1.6); setTimeout(sadTrombone, 1700); duckMusic(3.5);
-}
-
 /* ---------- state ---------- */
 const S = {
   view: 'loading', me: null, listOwner: null, people: {}, items: [], year: new Date().getFullYear(),
@@ -846,7 +821,15 @@ const S = {
 let store = null;
 
 /* ---------- birthdays ---------- */
-const today0 = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const FAKE_TODAY = DEMO && /^\d{4}-\d\d-\d\d$/.test(new URLSearchParams(location.search).get('today') || '') ? new URLSearchParams(location.search).get('today') : null;
+const today0 = () => { if (FAKE_TODAY) { const [y, m, d] = FAKE_TODAY.split('-').map(Number); return new Date(y, m - 1, d); } const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+/* after Christmas: history opens, leftovers move to birthday lists on Twelfth Night */
+const christmasOver = (y) => today0() >= new Date(y, 11, 25);
+const rolloverDate = () => new Date(S.year + 1, 0, 6);
+const rolloverPending = () => christmasOver(S.year) && today0() < rolloverDate();
+const rolloverDue = () => today0() >= rolloverDate() && S.meta?.rolledOver !== S.year;
+const leftoversFor = (owner) => S.items.filter((i) => i.owner === owner && i.year === S.year && !i.removed && !i.boughtBy && !i.extra);
+const rollOwners = (me) => [me, ...PEOPLE.filter((p) => p.managedBy?.includes(me)).map((p) => p.name)].filter((o) => canEdit(me, o) && !isPet(o));
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daysBetween = (a, b) => Math.round((b - a) / 864e5);
 const fmtDay = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
@@ -1014,6 +997,7 @@ function onData(d) {
   }
   if (S.view === 'loading') S.view = 'login';
   S.ready = true;
+  if (rolloverDue()) performRollover();
   render();
 }
 
@@ -1032,6 +1016,7 @@ function render() {
   else if (v === 'list') html = viewList();
   else if (v === 'shopping') html = viewShopping();
   else if (v === 'birthdays') html = viewBirthdays();
+  else if (v === 'history') html = viewHistory();
   else if (v === 'admin') html = S.me === ADMIN ? viewAdmin() : viewHome();
   $('#app').innerHTML = html;
 }
@@ -1101,9 +1086,10 @@ function audioButtons() {
 }
 function topbar(active) {
   const me = byName(S.me);
-  const tabs = `<nav class="tabs">
+  const tabs = `<nav class="tabs ${S.me === ADMIN ? 'many' : ''}">
       <button class="tab ${active === 'home' || active === 'shopping' ? 'on' : ''}" data-act="nav" data-v="${active === 'shopping' ? 'shopping' : 'home'}">${I.tree} Christmas</button>
       <button class="tab ${active === 'birthdays' ? 'on' : ''}" data-act="nav" data-v="birthdays">${I.cake} Birthdays</button>
+      <button class="tab ${active === 'history' ? 'on' : ''}" data-act="nav" data-v="history">${I.gift} History</button>
       ${S.me === ADMIN ? `<button class="tab ${active === 'admin' ? 'on' : ''}" data-act="nav" data-v="admin">${I.key} Admin</button>` : ''}
     </nav>`;
   const mine = bdayInfo(S.me);
@@ -1141,11 +1127,53 @@ function noticesFor(me) {
     });
   return removed.join('') + moved.join('');
 }
+function rollNotice(me) {
+  if (!rolloverPending()) return '';
+  const owners = rollOwners(me), n = owners.reduce((t, o) => t + leftoversFor(o).length, 0);
+  if (!n) return '';
+  const key = `xmasRollSeen-${S.year}-${me}`;
+  let seen = true; try { seen = !!localStorage.getItem(key); if (!seen) localStorage.setItem(key, '1'); } catch {}
+  if (!seen && !S.rollPopped) { S.rollPopped = true; setTimeout(() => { if (S.view === 'home' && !$('#modal').classList.contains('open')) rolloverBox(); }, 900); }
+  return `<div class="notice roll">${I.cake}
+    <div><b>Christmas is over!</b> ${plural(n, 'wish is', 'wishes are')} still on ${owners.length > 1 ? 'your lists' : 'your list'}. ${n === 1 ? 'It moves' : 'They move'} to the birthday list on <b>${fmtDay(rolloverDate())}</b>.</div>
+    <button class="btn small gold" data-act="rollreview">Review</button></div>`;
+}
+function rolloverBox() {
+  const me = S.me, owners = rollOwners(me);
+  const blocks = owners.map((o) => {
+    const l = leftoversFor(o); if (!l.length) return '';
+    return `${owners.length > 1 ? `<div class="rollhead">${o === me ? 'Your list' : `${esc(o)}'s list`}</div>` : ''}
+      ${l.map((i) => `<div class="rollrow"><b>${esc(i.title)}</b><button class="mini danger" data-act="rolldel" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.title)}">${I.bin}</button></div>`).join('')}`;
+  }).join('');
+  if (!blocks) { closeModal(); toast('Nothing left over. All sorted!'); return; }
+  openModal(`<h2>Christmas is over!</h2>
+    <p>Hope it was a good one. These wishes weren't bought, so on <b>${fmtDay(rolloverDate())}</b> they'll move to the birthday list${owners.length > 1 ? 's' : ''}.</p>
+    <p style="color:var(--muted);font-weight:700;font-size:14px">Tap the bin on anything you don't want any more.</p>
+    ${blocks}
+    <div class="row"><button class="btn ghost" data-act="close">Leave them</button><button class="btn green" data-act="rollnow">${I.cake} Move them now</button></div>`);
+}
+async function moveLeftovers(owners) {
+  for (const o of owners) {
+    const target = bItemsFor(o);
+    let order = target.length ? Math.max(...target.map((i) => i.order ?? 0)) : 0;
+    for (const i of leftoversFor(o)) { order += 1000; await store.updateItem(i.id, { list: 'birthday', year: 'birthday', order, cycle: null }); }
+  }
+}
+async function performRollover() {
+  if (S.rolling) return; S.rolling = true;
+  const y = S.year;
+  try {
+    await moveLeftovers(PEOPLE.filter((p) => !p.pet).map((p) => p.name));
+    for (const i of S.items.filter((x) => x.year === y && !x.removed && !x.boughtBy && !x.extra && isPet(x.owner))) await store.updateItem(i.id, { year: y + 1 });
+    await store.setMeta({ year: y + 1, rolledOver: y });
+  } catch (e) { console.error(e); }
+  S.rolling = false;
+}
 function viewHome() {
   const me = S.me, mine = itemsFor(me);
   const looked = PEOPLE.filter((p) => p.managedBy?.includes(me));
   const others = PEOPLE.filter((p) => p.name !== me && !looked.includes(p));
-  const notices = byName(me).adult ? noticesFor(me) : '';
+  const notices = (byName(me).adult ? noticesFor(me) : '') + rollNotice(me);
   const upcoming = PEOPLE.filter((p) => p.name !== me && !p.pet).map((p) => [p, bdayInfo(p.name)]).filter(([, b]) => b).sort((a, b) => a[1].days - b[1].days)[0];
   const strip = upcoming ? `<button class="nextb" data-act="nav" data-v="birthdays">${I.cake}<span>${upcoming[1].days === 0 ? `It's ${esc(upcoming[0].name)}'s birthday today!` : `Next birthday: ${esc(upcoming[0].name)}, ${fmtDay(upcoming[1].date)} (${daysText(upcoming[1].days)})`}</span>${I.chev}</button>` : '';
   return `${topbar('home')}${xSubtabs('lists')}${notices}${strip}
@@ -1244,6 +1272,42 @@ function viewBList() {
   return `${topbar('birthdays')}${back}${head(owner === me ? 'My birthday list' : `${owner}'s birthday list`)}
     ${help}${list}
     ${ctx.edit ? `<button class="btn block gold" data-act="add">${I.plus} Add a birthday wish</button>` : ''}
+    ${footer()}`;
+}
+
+function viewHistory() {
+  const me = S.me;
+  const years = [...new Set(S.items.filter((i) => typeof i.year === 'number' && i.boughtBy).map((i) => i.year))].filter(christmasOver).sort((a, b) => b - a);
+  const people = [me, ...PEOPLE.filter((p) => p.managedBy?.includes(me)).map((p) => p.name)];
+  const giftsFor = (y, p) => S.items.filter((i) => i.year === y && i.boughtBy && (i.extra ? i.for === p : i.owner === p));
+  const fromBlocks = (list) => {
+    const by = {};
+    list.forEach((i) => { const k = buyerLabel(i); (by[k] = by[k] || []).push(i); });
+    return Object.entries(by).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([who, l]) => {
+      const lead = byName(l[0].boughtBy);
+      return `<div class="hfrom">${lead ? bauble(lead, 30) : ''}<div class="ib"><b>From ${esc(who)}</b><ul>
+        ${l.map((i) => `<li>${I.gift}<span>${esc(i.title)}${i.extra ? '<em>surprise</em>' : ''}</span></li>`).join('')}</ul></div></div>`;
+    }).join('');
+  };
+  const gaveBlocks = (list) => {
+    const to = {};
+    list.forEach((i) => { const k = recipientOf(i); (to[k] = to[k] || []).push(i); });
+    return Object.entries(to).map(([who, l]) => { const p = byName(who);
+      return `<div class="hfrom">${p ? bauble(p, 30) : ''}<div class="ib"><b>To ${esc(who)}</b><ul>
+        ${l.map((i) => `<li>${I.gift}<span>${esc(i.title)}${i.joint ? `<em>joint</em>` : ''}</span></li>`).join('')}</ul></div></div>`; }).join('');
+  };
+  const sections = years.map((y) => {
+    const parts = people.map((p) => {
+      const g = giftsFor(y, p);
+      const label = p === me ? 'Your presents' : `${esc(p)}'s presents`;
+      return `<div class="hwho">${label}</div>${g.length ? fromBlocks(g) + `<span class="hcount">${plural(g.length, 'present', 'presents')} from ${plural(new Set(g.map(buyerLabel)).size, 'person', 'people')}</span>` : '<p style="color:var(--muted);font-weight:700">Nothing recorded this year.</p>'}`;
+    }).join('');
+    const gave = byName(me).adult ? S.items.filter((i) => i.year === y && isMyPurchase(i, me)) : [];
+    return `<div class="hyear"><div class="hhead">${I.tree}<div><h2>Christmas ${y}</h2><small>Who got you what</small></div></div>
+      <div class="hbody">${parts}${gave.length ? `<div class="hwho">Presents you gave</div>${gaveBlocks(gave)}` : ''}</div></div>`;
+  }).join('');
+  return `${topbar('history')}<h2 class="sub">History</h2>
+    ${sections || `<div class="empty">${snowmanSVG}<p class="festive" style="font-size:26px;margin:6px 0">Nothing yet</p><p>Once Christmas Day has been and gone, you'll see who got you what here.</p></div>`}
     ${footer()}`;
 }
 
@@ -1631,11 +1695,10 @@ async function pinKey(k) {
   if (P.stage === 'enter') {
     const h = pinHash(who, P.entry);
     if (S.people[who]?.pinHash === h) return finishLogin(who, h);
-    if (isBurned(who, h)) { const kid = kidLockedOutOf(who); if (kid) markDevice(kid); Object.assign(P, { entry: '', busy: false }); render(); return showLockout(kid, who); }
     Object.assign(P, { entry: '', err: "That's not it. Try again.", shake: true, busy: false }); sadTrombone(); render(); return;
   }
   if (P.stage === 'set') {
-    if (isBurned(who, pinHash(who, P.entry))) { const kid = kidLockedOutOf(who); if (kid) markDevice(kid); Object.assign(P, { entry: '', busy: false }); render(); return showLockout(kid, who); }
+    if (isBurned(who, pinHash(who, P.entry))) { Object.assign(P, { entry: '', err: "That's your old PIN. Choose a new one.", shake: true, busy: false }); sadTrombone(); render(); return; }
     Object.assign(P, { first: P.entry, entry: '', stage: 'confirm', busy: false }); render(); return;
   }
   if (P.stage === 'confirm') {
@@ -1647,9 +1710,8 @@ async function pinKey(k) {
   }
 }
 function finishLogin(who, h) {
-  if (KID_LOCKS[who]) markDevice(who);
   setSession({ name: who, hash: h });
-  S.pin = null; S.me = who; S.bTab = 'people';
+  S.pin = null; S.me = who; S.bTab = 'people'; S.rollPopped = false;
   chime(); go('home');
   const r = innerWidth / 2; burst(r, 120, 60);
   toast(`Merry Christmas, ${who}!`);
@@ -1667,8 +1729,6 @@ document.addEventListener('click', async (e) => {
     case 'pick': {
       const who = el.dataset.name; pop();
       if (isManaged(who)) { finishLogin(who, NO_PIN); break; }
-      const caught = blockedHere(who);
-      if (caught) { showLockout(caught, who); break; }
       S.pin = { who, stage: S.people[who]?.pinHash ? 'enter' : 'set', entry: '', first: '', err: '' };
       go('pin'); break;
     }
@@ -1756,11 +1816,19 @@ document.addEventListener('click', async (e) => {
       });
       break;
     case 'newyear':
-      if (S.me === ADMIN) confirmBox(`Start Christmas ${S.year + 1}?`, `Everyone's lists will be empty for next year. This can't easily be undone, so only do it once all the presents are opened.`, 'Start next year', async () => {
-        await store.setMeta({ year: S.year + 1 }); toast(`Welcome to Christmas ${S.year + 1}!`);
+      if (S.me === ADMIN) confirmBox(`Start Christmas ${S.year + 1}?`, `Unbought wishes move to everyone's birthday lists and the Christmas lists start empty. This happens by itself on ${fmtDay(rolloverDate())}; only do it early if you're sure.`, 'Start next year', async () => {
+        await performRollover(); toast(`Welcome to Christmas ${S.year + 1}!`);
       });
       break;
-    case 'unlockout': $('#lockout').classList.remove('on'); $('#lockout').innerHTML = ''; S.pin = null; go('login'); break;
+    case 'rollreview': rolloverBox(); break;
+    case 'rolldel':
+      if (item && canEdit(S.me, item.owner) && !item.boughtBy) {
+        try { await store.deleteItem(item.id); S.items = S.items.filter((x) => x.id !== item.id); pop(); rolloverBox(); render(); } catch (err) { toast(friendlyError(err), true); }
+      }
+      break;
+    case 'rollnow':
+      try { const owners = rollOwners(S.me); await moveLeftovers(owners); closeModal(); partyHorn(); sparkle(); toast(owners.length > 1 ? 'Moved to the birthday lists' : 'Moved to your birthday list'); } catch (err) { toast(friendlyError(err), true); }
+      break;
     case 'close': closeModal(); break;
   }
 });
